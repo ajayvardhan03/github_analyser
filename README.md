@@ -61,3 +61,7 @@ The Flask server starts on `http://localhost:8000`.
 3. Submit the current page's repository URL and wait for the AI-generated summary.
 
 Keep the local backend (`python app.py`) running while using the extension, since the popup sends requests to `http://localhost:8000`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
