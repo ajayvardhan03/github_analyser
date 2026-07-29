@@ -1,4 +1,5 @@
 import logging
+import time
 
 from langchain.chat_models import ChatOpenAI
 from langchain.prompts import PromptTemplate, ChatPromptTemplate
@@ -77,11 +78,6 @@ class LLM_Summarize:
         )
         split_docs = text_splitter.split_documents(code_list)
 
-        logger.info("Running LLM")
-        #result = map_reduce_chain.run(split_docs)
-
-        import time
-
         logger.info("Running LLM (manual rate control)")
 
         results = []
@@ -101,7 +97,6 @@ class LLM_Summarize:
         result = map_reduce_chain.reduce_documents_chain.combine_documents_chain.llm_chain.run(
             summary_list="\n".join(results)
         )
-
 
         # Change response from LLM to HTML format
         FORMAT_PROMPT = ChatPromptTemplate.from_template(self.format_response)
