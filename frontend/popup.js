@@ -12,7 +12,7 @@ document.getElementById('keyForm').addEventListener('submit', function(event) {
     event.preventDefault();
     var openaiKey = document.getElementById('openaiKey').value;
     chrome.storage.sync.set({ 'openaiKey': openaiKey }, function() {
-        console.log('OpenAI Key saved:', openaiKey);
+        console.log('OpenAI Key saved.');
     });
 
     // Redirect to welcome.html after saving the key
