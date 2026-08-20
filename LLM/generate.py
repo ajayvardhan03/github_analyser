@@ -1,4 +1,5 @@
 import logging
+import time
 
 from langchain.chat_models import ChatOpenAI
 from langchain.prompts import PromptTemplate, ChatPromptTemplate
@@ -64,6 +65,9 @@ class LLM_Summarize:
             token_max=4000,
         )
 
+        # This chain is assembled for its component parts (map_chain via
+        # .llm_chain, reduce_chain via .reduce_documents_chain below) rather
+        # than run as a whole — see the note above the manual loop for why.
         map_reduce_chain = MapReduceDocumentsChain(
             llm_chain=map_chain,
             reduce_documents_chain=reduce_documents_chain,
@@ -78,9 +82,12 @@ class LLM_Summarize:
         split_docs = text_splitter.split_documents(code_list)
 
         logger.info("Running LLM")
+        # map_reduce_chain.run(split_docs) would fire the map step's LLM
+        # calls back-to-back, which blows through OpenAI's free-tier rate
+        # limit (3 requests/minute). Driving the map step by hand below lets
+        # us pace each call and skip/retry a chunk that fails instead of
+        # aborting the whole run.
         #result = map_reduce_chain.run(split_docs)
-
-        import time
 
         logger.info("Running LLM (manual rate control)")
 
@@ -97,7 +104,9 @@ class LLM_Summarize:
                 time.sleep(25)  # back off a bit and continue
                 continue
 
-        # now reduce (combine) all partial summaries into one final summary
+        # now reduce (combine) all partial summaries into one final summary,
+        # again calling the reduce step's LLM chain directly rather than via
+        # map_reduce_chain.run() for the same rate-limit reason as above.
         result = map_reduce_chain.reduce_documents_chain.combine_documents_chain.llm_chain.run(
             summary_list="\n".join(results)
         )
